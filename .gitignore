@@ -1,17 +1,56 @@
-# IDEs
+# JetBrains (PhpStorm, WebStorm)
+# ----------------
 .idea/
+.idea_modules/
+*.iml
+*.ipr
+*.iws
+
+# Visual Studio Code and derivatives
+# ----------------
 .vscode/
+.history/
+
+# Other editors
+# ----------------
+.fleet/
+.zed/
+.vs/
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+nbproject/
 *.swp
 *.swo
 *~
 
-# OS
-.DS_Store
-Thumbs.db
+# AI assistants
+# ----------------
+# Personal instruction files: not published (the KB repositories force them with exceptions)
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+*.local.md
+.claude/settings.local.json
+.aider*
+.cursor/
+.windsurf/
+.continue/
+.codex/
+.gemini/
 
-# Logs
-*.log
-
-# Build artifacts
+# Build output
+# ----------------
 dist/
 build/
+
+# Logs
+# ----------------
+*.log
+
+# Operating system
+# ----------------
+.DS_Store
+Thumbs.db
