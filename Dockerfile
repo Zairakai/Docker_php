@@ -64,7 +64,7 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 
 # Install system dependencies and PHP extensions
 # $PHPIZE_DEPS is the list of build tools of the base image: it cannot be pinned.
-# hadolint ignore=DL3018
+# hadolint ignore=DL3018,SC2086
 RUN apk add --no-cache \
   bash=5.3.9-r1 \
   fcgi=2.4.6-r0 \
@@ -148,7 +148,7 @@ COPY --chown=root:root config/dev/xdebug.ini /usr/local/etc/php/conf.d/xdebug.in
 
 # Install dev tools and Xdebug
 # $PHPIZE_DEPS is the list of build tools of the base image: it cannot be pinned.
-# hadolint ignore=DL3018
+# hadolint ignore=DL3018,SC2086
 RUN apk add --no-cache \
   git=2.54.1-r0 \
   jq=1.8.2-r0 \
@@ -205,7 +205,7 @@ COPY --chown=root:root config/test/pcov.ini /usr/local/etc/php/conf.d/pcov.ini
 
 # Install PCOV
 # $PHPIZE_DEPS is the list of build tools of the base image: it cannot be pinned.
-# hadolint ignore=DL3018
+# hadolint ignore=DL3018,SC2086
 RUN apk add --no-cache git=2.54.1-r0 jq=1.8.2-r0 \
   && apk add --no-cache --virtual .pcov-build-deps \
   $PHPIZE_DEPS \
