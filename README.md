@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.png" width="720" alt="Zairakai PHP 8.4 Docker Image: lightweight, secure and optimized PHP images" />
+</p>
+
 # Zairakai PHP 8.4 Docker Image
 
 [![Main][pipeline-main-badge]][pipeline-main-link]
@@ -21,7 +25,7 @@ Production-ready PHP 8.4 FPM image with multi-stage builds for production, devel
 ### Production Stage (`prod`)
 
 - PHP 8.4 FPM on Alpine Linux
-- Essential extensions: Redis, PDO MySQL/PostgreSQL, GD, Zip, Intl, BCMath, OPcache
+- Essential extensions: Redis, Imagick, PDO MySQL/PostgreSQL, GD, Zip, Intl, mbstring, BCMath, OPcache, pcntl, sockets
 - Composer 2
 - OPcache optimized for production with JIT compilation
 - Health check via PHP-FPM ping
@@ -34,8 +38,8 @@ Production-ready PHP 8.4 FPM image with multi-stage builds for production, devel
 
 - All production features
 - Xdebug for debugging and coverage
-- Development tools: Git, Vim, Curl, Wget
-- Database clients: MySQL, PostgreSQL, Redis
+- Development tools: Git, jq, make, Vim, curl, wget, unzip, gnupg
+- Database clients: MariaDB, PostgreSQL
 - OPcache with validate_timestamps enabled
 - Extended error reporting
 - `phpdoc` - phpDocumentor, auto-generated API docs from source (docblocks + types)
@@ -44,9 +48,10 @@ Production-ready PHP 8.4 FPM image with multi-stage builds for production, devel
 
 - All production features
 - PCOV for fast code coverage
+- Git and jq
 - Testing environment optimized
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
 # Pull and run
@@ -56,8 +61,6 @@ docker run -d --name php-fpm -p 9000:9000 zairakai/php:prod
 curl http://localhost:9000/ping
 # Response: pong
 
-# Quick validation
-make quick-test
 ```
 
 ## Available Tags
@@ -74,7 +77,8 @@ gets a revision: `8.4.27-1`, `8.4.27-2`... Its Docker Hub tags (`8.4`, `8` and `
 
 ## Usage
 
-### Production
+<details>
+<summary>Production</summary>
 
 ```yaml
 # docker-compose.yml
@@ -87,7 +91,10 @@ services:
       - APP_ENV=production
 ```
 
-### Development
+</details>
+
+<details>
+<summary>Development</summary>
 
 ```yaml
 services:
@@ -99,7 +106,10 @@ services:
       - APP_ENV=local
 ```
 
-### Testing
+</details>
+
+<details>
+<summary>Testing</summary>
 
 ```yaml
 services:
@@ -111,9 +121,12 @@ services:
       - APP_ENV=testing
 ```
 
+</details>
+
 ## Configuration
 
-### Custom PHP Settings
+<details>
+<summary>Custom PHP Settings</summary>
 
 Mount your own `php.ini`:
 
@@ -122,7 +135,10 @@ volumes:
   - ./custom-php.ini:/usr/local/etc/php/conf.d/custom.ini
 ```
 
-### Custom FPM Settings
+</details>
+
+<details>
+<summary>Custom FPM Settings</summary>
 
 Mount your own FPM config:
 
@@ -130,6 +146,8 @@ Mount your own FPM config:
 volumes:
   - ./custom-fpm.conf:/usr/local/etc/php-fpm.d/zz-custom.conf
 ```
+
+</details>
 
 ## Health Check
 
@@ -149,7 +167,8 @@ docker inspect --format='{{.State.Health.Status}}' <container-id>
 - Docker
 - GNU Make (optional, for running tests)
 
-### Clone the Repository
+<details>
+<summary>Clone the Repository</summary>
 
 This repository uses Git submodules for shared tooling. Clone with:
 
@@ -163,7 +182,10 @@ cd php
 git submodule update --init --recursive
 ```
 
-### Update Submodules
+</details>
+
+<details>
+<summary>Update Submodules</summary>
 
 To update the `tooling` submodule to the latest version:
 
@@ -171,7 +193,10 @@ To update the `tooling` submodule to the latest version:
 git submodule update --remote --merge
 ```
 
-### Build Images Locally
+</details>
+
+<details>
+<summary>Build Images Locally</summary>
 
 ```bash
 # Build production image
@@ -184,7 +209,10 @@ docker build --target dev -t zairakai/php:local-dev .
 docker build --target test -t zairakai/php:local-test .
 ```
 
-### Run Tests
+</details>
+
+<details>
+<summary>Run Tests</summary>
 
 ```bash
 # Run BATS tests (requires submodules)
@@ -194,7 +222,10 @@ make bats
 bats tests/
 ```
 
-### CI/CD Pipeline
+</details>
+
+<details>
+<summary>CI/CD Pipeline</summary>
 
 The project uses GitLab CI/CD with the following stages:
 
@@ -204,93 +235,60 @@ The project uses GitLab CI/CD with the following stages:
 4. **Build** - Multi-stage Docker builds (prod/dev/test)
 5. **Release** - Automated GitLab releases with changelog
 
----
-
-## 🔒 Security
-
-- ✅ Non-root user (www)
-- ✅ OPcache optimized
-- ✅ Security headers
-- ✅ Resource limits
-
-```bash
-# Quick security check
-make quick-security
-
-# Security validation
-make validate-dockerfile
-```
+</details>
 
 ---
 
-## 🧪 Testing
+## Security
+
+- Non-root user (`www`, UID 1000)
+- Production `php.ini` hardened: `disable_functions`, `open_basedir`, `expose_php = Off`, secure sessions
+- OPcache with timestamp validation off in production
+- Vulnerability scan of the `prod` and `dev` images in the pipeline
 
 ```bash
-# Quick validation
-make quick-test
-
-# Test image
-make test-image
+# Validate the security settings
+make test-security
 ```
-
-### Simple Metrics
-
-```bash
-# Health check
-make health-check
-
-# Basic metrics
-make metrics
-
-# Quick validation
-make quick-test
-```
-
-```bash
-# Local development testing
-make test-local           # Complete local validation
-make validate-dockerfile  # Quick Dockerfile checks
-make test-essential-scripts # Test critical scripts
-
-# Image testing (requires Docker)
-make test-prod           # Test production image
-make test-dev            # Test development image
-make test-test           # Test test image
-
-# Quality checks
-make quality             # Run all quality checks
-make bats                # Run BATS tests
-```
-
-### Test Categories
-
-| Test Type | Command | Description |
-| --------- | ------- | ----------- |
-| Local Tests | `make test-local` | Complete validation without Docker |
-| Docker Tests | `make test-image` | All 3 Docker targets |
-| Quality | `make quality` | Linting and validation |
-| BATS | `make bats` | BATS test suite |
 
 ---
 
-## 📚 Quick Reference
+## Testing
 
 ```bash
-# All available commands
-make help
+make quality           # Markdownlint, ShellCheck and Hadolint
+make bats              # All BATS tests (unit + integration)
+make test-complete     # Quality, BATS and the three validation scripts
+```
 
-# Local development
-make test-local          # Complete local validation
-make quick-test          # Quick health check
+<details>
+<summary>All test targets</summary>
 
-# Image testing
-make test-prod           # Test production image
-make test-dev            # Test development image
-make test-test           # Test image
+| Command | Description |
+| ------- | ----------- |
+| `make quality` | Linting and validation |
+| `make bats` | BATS test suite |
+| `make bats-unit` | Unit tests only |
+| `make bats-integration` | Integration tests only |
+| `make test-config` | Configuration consistency |
+| `make test-security` | Security settings |
+| `make test-docker` | Docker structure |
+| `make test-complete` | All of the above |
 
-# Quality checks
-make quality             # Run all quality checks
-make ci-full             # Complete validation
+See [docs/TESTING.md](docs/TESTING.md) for the test structure and [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for the configuration files.
+
+</details>
+
+---
+
+## Quick Reference
+
+```bash
+make help              # All available commands
+make quality           # Run all quality checks
+make bats              # Run the BATS tests
+make ci-full           # Quality checks and tests
+make test-complete     # Complete validation
 ```
 
 ---
@@ -303,7 +301,7 @@ make ci-full             # Complete validation
 
 ---
 
-**Made with ❤️ by [Zairakai][ecosystem]**
+**Made with by [Zairakai][ecosystem]**
 
 <!-- Reference Links -->
 [pipeline-main-badge]: https://gitlab.com/zairakai/dockers/php/badges/main/pipeline.svg?ignore_skipped=true&key_text=Main
