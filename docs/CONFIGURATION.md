@@ -2,27 +2,37 @@
 
 This document explains the PHP configuration structure used in this Docker image project.
 
-## 📁 Configuration Structure
+## Configuration Structure
 
-### Production Environment (`config/prod/`)
+<details>
+<summary>Production Environment (`config/prod/`)</summary>
 
 - **`php.ini`** - Core PHP settings with security hardening
 - **`fpm.conf`** - PHP-FPM process manager configuration
 - **`opcache.ini`** - OPcache performance optimization settings
 
-### Development Environment (`config/dev/`)
+</details>
+
+<details>
+<summary>Development Environment (`config/dev/`)</summary>
 
 - **`php.ini`** - Development-friendly PHP settings
 - **`xdebug.ini`** - Xdebug debugging configuration
 
-### Test Environment (`config/test/`)
+</details>
+
+<details>
+<summary>Test Environment (`config/test/`)</summary>
 
 - **`php.ini`** - Test environment PHP settings
 - **`pcov.ini`** - PCOV code coverage configuration
 
-## 🔒 Security Configuration
+</details>
 
-### Production Security Features
+## Security Configuration
+
+<details>
+<summary>Production Security Features</summary>
 
 ```ini
 ; File access restrictions
@@ -37,7 +47,10 @@ disable_functions = exec,passthru,shell_exec,system,proc_open,popen
 expose_php = Off
 ```
 
-### Session Security
+</details>
+
+<details>
+<summary>Session Security</summary>
 
 ```ini
 ; Secure session settings
@@ -47,15 +60,21 @@ session.cookie_samesite = Strict
 session.use_strict_mode = On
 ```
 
-### User Security
+</details>
+
+<details>
+<summary>User Security</summary>
 
 - All containers run as non-root user `www` (UID 1000)
 - Configuration files owned by `root:root`
 - Application files owned by `www:www`
 
-## ⚡ Performance Configuration
+</details>
 
-### OPcache Optimization
+## Performance Configuration
+
+<details>
+<summary>OPcache Optimization</summary>
 
 ```ini
 ; Memory allocation
@@ -71,7 +90,10 @@ opcache.jit_buffer_size = 128M
 opcache.jit = tracing
 ```
 
-### FPM Process Management
+</details>
+
+<details>
+<summary>FPM Process Management</summary>
 
 ```ini
 ; Dynamic process manager
@@ -83,9 +105,12 @@ pm.max_spare_servers = 15
 pm.max_requests = 1000
 ```
 
-## 🐛 Development Configuration
+</details>
 
-### Relaxed Security for Development
+## Development Configuration
+
+<details>
+<summary>Relaxed Security for Development</summary>
 
 ```ini
 ; Development-friendly settings
@@ -95,7 +120,10 @@ display_startup_errors = On
 error_reporting = E_ALL
 ```
 
-### Xdebug Configuration
+</details>
+
+<details>
+<summary>Xdebug Configuration</summary>
 
 ```ini
 ; Xdebug modes
@@ -105,9 +133,12 @@ xdebug.client_host = host.docker.internal
 xdebug.client_port = 9003
 ```
 
-## 🧪 Test Configuration
+</details>
 
-### Code Coverage
+## Test Configuration
+
+<details>
+<summary>Code Coverage</summary>
 
 ```ini
 ; PCOV settings
@@ -116,17 +147,19 @@ pcov.directory = /var/www/html
 pcov.exclude = "~vendor~"
 ```
 
-## 🔄 Environment Differences
+</details>
+
+## Environment Differences
 
 | Setting | Production | Development | Test |
-| ------- | ---------- | ------------ | ----- |
-| `display_errors` | Off | On | Off |
-| `allow_url_fopen` | Off | On | Off |
-| `expose_php` | Off | On | Off |
-| `OPcache timestamps` | Disabled | Enabled | Disabled |
+| ------- | ---------- | ----------- | ---- |
+| `display_errors` | Off | On | On |
+| `allow_url_fopen` | Off | On | not set |
+| `expose_php` | Off | On | On |
+| OPcache | Enabled, timestamps not validated | Enabled, timestamps validated | Disabled |
 | Extensions | Core only | + Xdebug | + PCOV |
 
-## 📋 Configuration Validation
+## Configuration Validation
 
 The project includes validation scripts to ensure configuration consistency:
 
@@ -144,9 +177,10 @@ make test-docker
 make test-complete
 ```
 
-## 🛠️ Configuration Customization
+## Configuration Customization
 
-### Adding New PHP Extensions
+<details>
+<summary>Adding New PHP Extensions</summary>
 
 1. Update `Dockerfile` base stage:
 
@@ -156,34 +190,51 @@ make test-complete
 
 2. Add extension-specific configuration to appropriate environment files
 
-### Modifying Security Settings
+</details>
+
+<details>
+<summary>Modifying Security Settings</summary>
 
 1. Update `config/prod/php.ini` for security changes
 2. Update `config/prod/fpm.conf` for FPM security
 3. Run validation: `make test-security`
 
-### Performance Tuning
+</details>
+
+<details>
+<summary>Performance Tuning</summary>
 
 1. Adjust `config/prod/opcache.ini` for OPcache settings
 2. Modify `config/prod/fpm.conf` for FPM tuning
-3. Test with performance validation scripts
+3. Rebuild the image and run `make test-config`
 
-## 🔧 Troubleshooting
+</details>
 
-### Configuration Issues
+## Troubleshooting
+
+<details>
+<summary>Configuration Issues</summary>
 
 1. **Syntax Errors**: Run `make test-config` to validate
 2. **Security Issues**: Run `make test-security` to audit
 3. **Performance Issues**: Check OPcache and FPM settings
 
-### Extension Problems
+</details>
+
+<details>
+<summary>Extension Problems</summary>
 
 1. Verify extension installation in Dockerfile
 2. Check extension-specific configuration files
 3. Validate with BATS tests
 
-### Docker Build Issues
+</details>
+
+<details>
+<summary>Docker Build Issues</summary>
 
 1. Check configuration file existence: `make test-docker`
 2. Verify file permissions in Dockerfile
 3. Validate Docker structure with validation scripts
+
+</details>

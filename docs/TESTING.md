@@ -2,181 +2,164 @@
 
 This document explains the testing strategy and how to run tests for this Docker image project.
 
-## 🧪 Test Structure
+## Test Structure
 
-The project uses multiple testing approaches to ensure image quality:
+The tests are BATS suites, run with `make bats` (or `bats tests/`):
 
-### BATS Tests (Core Testing Framework)
+- **Unit tests** (`tests/unit/`) - the scripts and the shared tools
+  - `01-docker-scripts.bats`: `healthcheck.sh` and the way the Dockerfile uses it
+  - `02-tools-config.bats`: the `config.sh` helpers (colors, log functions, error counters)
+- **Integration tests** (`tests/integration/`) - the Dockerfile, the Makefile and the configuration files
+  - `10-docker-build.bats`: the Dockerfile and its health check
+  - `11-makefile-targets.bats`: the `make` targets
+  - `20-configuration.bats`: the PHP, FPM, OPcache, Xdebug and PCOV files
+  - `21-docker-targets.bats`: the `prod`, `dev` and `test` targets of the Dockerfile
+- **Helpers** (`tests/helpers/common.bash`) - shared setup and assertions
 
-- **Unit Tests** (`tests/unit/`) - Test individual components
-- **Integration Tests** (`tests/integration/`) - Test Docker structure and configuration
-- **Security Tests** (`tests/security/`) - Validate security configurations
-- **Performance Tests** (`tests/performance/`) - Check performance settings
+The validation scripts of `scripts/` (`validate-config.sh`, `validate-security.sh`, `validate-docker.sh`, `test-all.sh`) back the `make test-*` targets below.
 
-### Shell Script Tests
+## Running Tests
 
-- **Image Tests** (`tests/test-*.sh`) - Test actual Docker images
-- **Common Tests** (`tests/test-common.sh`) - Shared validation logic
-
-## 🏃 Running Tests
-
-### Quick Tests
-
-```bash
-# Run basic validation (fastest)
-make quick-test
-
-# Test Dockerfile structure
-make validate-dockerfile
-
-# Test script executability
-make test-essential-scripts
-```
-
-### Comprehensive Testing
-
-```bash
-# Run all local tests (no Docker required)
-make test-local
-
-# Test all configuration files
-make test-config
-
-# Validate security settings
-make test-security
-
-# Validate Docker structure
-make test-docker
-
-# Run complete validation suite
-make test-complete
-```
-
-### Docker Image Testing (Requires Docker)
-
-```bash
-# Test all three image targets
-make test-image
-
-# Test specific targets
-make test-prod
-make test-dev
-make test-test
-```
-
-### BATS Framework Testing
+<details>
+<summary>BATS tests</summary>
 
 ```bash
 # Run all BATS tests
 make bats
 
-# Run specific test categories
+# Run one category
+make bats-unit
+make bats-integration
+
+# Or one file or folder directly
 bats tests/unit/
-bats tests/integration/
-bats tests/security/
-bats tests/performance/
+bats tests/integration/20-configuration.bats
 ```
 
-## 📋 Test Categories Explained
+</details>
 
-### Configuration Tests (`tests/integration/20-configuration.bats`)
-
-Validates:
-
-- ✅ All configuration files exist and have correct syntax
-- ✅ Production security settings are properly configured
-- ✅ Development settings allow debugging
-- ✅ OPcache configuration is optimized
-- ✅ Session security is enabled
-
-### Docker Structure Tests (`tests/integration/21-docker-targets.bats`)
-
-Validates:
-
-- ✅ All three Docker targets (prod/dev/test) exist
-- ✅ Each target copies appropriate configuration files
-- ✅ Non-root user configuration is correct
-- ✅ Required directories are created
-- ✅ Health check is properly configured
-
-### Security Tests (`tests/security/10-security-hardening.bats`)
-
-Validates:
-
-- ✅ Dangerous functions are disabled in production
-- ✅ File access is restricted with open_basedir
-- ✅ PHP version is hidden
-- ✅ Session security settings are enabled
-- ✅ Container runs as non-root user
-
-### Performance Tests (`tests/performance/`)
-
-Validates:
-
-- ✅ OPcache is enabled and optimized
-- ✅ JIT compilation is configured
-- ✅ FPM process manager is tuned
-- ✅ Memory settings are appropriate
-
-### Script Tests (`tests/unit/`)
-
-Validates:
-
-- ✅ Scripts exist and are executable
-- ✅ Scripts use proper error handling
-- ✅ Scripts can be sourced without errors
-
-## 🔄 Testing Workflow
-
-### Before Commit
+<details>
+<summary>Project validation</summary>
 
 ```bash
-# Quick validation
-make test-local
+# Linting: Markdown, ShellCheck and Hadolint
+make quality
 
-# This runs:
-# - Dockerfile structure validation
-# - Script executability checks
-# - Configuration file validation
-# - Security validation
-```
+# Quality checks and the BATS tests together
+make ci-full
 
-### After Major Changes
+# Each validation script on its own
+make test-config      # configuration consistency
+make test-security    # security settings
+make test-docker      # Docker structure
 
-```bash
-# Complete validation
+# All of the above
 make test-complete
-
-# This includes:
-# - All BATS tests
-# - All configuration validation
-# - All security checks
-# - Docker structure validation
 ```
 
-### Before Tagging Release
+`make help` lists every target.
+
+</details>
+
+## Test Categories Explained
+
+<details>
+<summary>Configuration Tests (`tests/integration/20-configuration.bats`)</summary>
+
+Validates:
+
+- All configuration files exist and have correct syntax
+- Production security settings are properly configured
+- Production session security is enabled
+- Production FPM and OPcache settings are optimized
+- Development settings allow debugging (Xdebug, error display)
+- The test configuration enables PCOV
+
+</details>
+
+<details>
+<summary>Docker Structure Tests (`tests/integration/21-docker-targets.bats`)</summary>
+
+Validates:
+
+- All three Docker targets (prod/dev/test) exist
+- Each target copies appropriate configuration files
+- `dev` and `test` install `jq`, `prod` does not
+- Non-root user configuration is correct
+- Required directories are created
+- Health check, port, working directory and labels are correct
+
+</details>
+
+<details>
+<summary>Dockerfile and Makefile Tests (`tests/integration/10-*.bats`, `11-*.bats`)</summary>
+
+Validates:
+
+- The Dockerfile exists, copies `healthcheck.sh` and sets execute permissions
+- The `HEALTHCHECK` instruction uses `healthcheck.sh`
+- `make help`, `quality`, `bats`, `shellcheck` and `markdownlint` exist
+
+</details>
+
+<details>
+<summary>Script Tests (`tests/unit/`)</summary>
+
+Validates:
+
+- Scripts exist and are executable
+- Scripts use a valid shebang and strict error handling
+- `config.sh` can be sourced and defines its helpers
+
+</details>
+
+## Testing Workflow
+
+<details>
+<summary>Before Commit</summary>
 
 ```bash
-# Full testing with Docker (if Docker available)
-make test-image
-
-# Or use CI pipeline which will:
-# - Run BATS tests
-# - Build all three targets
-# - Run image-specific tests
+make quality
+make bats
 ```
 
-## 🐛 Test Troubleshooting
+</details>
 
-### BATS Test Failures
+<details>
+<summary>After Major Changes</summary>
+
+```bash
+# Quality checks, BATS tests and the three validation scripts
+make test-complete
+```
+
+</details>
+
+<details>
+<summary>Before Tagging a Release</summary>
+
+The tag pipeline builds the three targets, scans them and promotes them. To check the build locally first:
+
+```bash
+docker build --target prod -t zairakai/php:local .
+docker build --target dev -t zairakai/php:local-dev .
+docker build --target test -t zairakai/php:local-test .
+```
+
+</details>
+
+## Test Troubleshooting
+
+<details>
+<summary>BATS Test Failures</summary>
 
 1. **Permission Issues**: Ensure scripts are executable
 
    ```bash
-   chmod +x scripts/*.sh tests/test-*.sh
+   chmod +x scripts/*.sh
    ```
 
-2. **Missing Dependencies**: Install BATS framework
+2. **Missing Dependencies**: Install the BATS framework
 
    ```bash
    make install-bats
@@ -184,85 +167,97 @@ make test-image
 
 3. **Helper Issues**: Check `tests/helpers/common.bash` exists
 
-### Configuration Test Failures
+</details>
 
-1. **Syntax Errors**: Validate PHP syntax manually
+<details>
+<summary>Configuration Test Failures</summary>
 
-   ```bash
-   php -l config/prod/php.ini
-   ```
-
-2. **Missing Settings**: Check configuration files exist
+1. **Missing Files**: Check the configuration files exist
 
    ```bash
    ls -la config/prod/
    ```
 
-### Security Test Failures
+2. **Missing Settings**: Compare the file with the setting the test greps for
 
-1. **Missing Security Settings**: Review production configuration
-2. **User Issues**: Check Dockerfile user configuration
-3. **Permission Problems**: Validate file ownership settings
+</details>
 
-### Docker Test Failures
+<details>
+<summary>Docker Test Failures</summary>
 
-1. **Build Issues**: Check Dockerfile syntax and referenced files
-2. **Runtime Issues**: Validate configuration in containers
-3. **Permission Issues**: Ensure correct user/permissions
+1. **Build Issues**: Check the Dockerfile syntax and the files it references
+2. **User or Permission Issues**: Check the `USER` lines and the ownership in the Dockerfile
 
-## 📊 Test Coverage
+</details>
 
-### What's Tested
+## Test Coverage
 
-- ✅ **Configuration**: All PHP and FPM settings
-- ✅ **Security**: Production security hardening
-- ✅ **Performance**: OPcache and FPM optimization
-- ✅ **Docker Structure**: Multi-stage build correctness
-- ✅ **Script Quality**: Shell script validation
-- ✅ **File Permissions**: Executable and ownership checks
+<details>
+<summary>What's Tested</summary>
 
-### What's Not Tested (By Design)
+- **Configuration**: PHP, FPM, OPcache, Xdebug and PCOV settings
+- **Security**: production hardening and session security
+- **Docker Structure**: multi-stage build correctness
+- **Script Quality**: shebang, error handling, ShellCheck
 
-- ❌ **Application Logic**: This is an image project, not an application
-- ❌ **External Services**: No database/cache integration tests
-- ❌ **Complex Performance**: No load testing (out of scope)
-- ❌ **Network Security**: Basic validation only
+</details>
 
-## 🚀 Continuous Integration
+<details>
+<summary>What's Not Tested (By Design)</summary>
 
-The GitLab CI pipeline runs:
+- **Application Logic**: This is an image project, not an application
+- **External Services**: No database/cache integration tests
+- **Performance**: No load testing (out of scope)
+- **Running Images**: The tests read the files; they do not start a container
 
-1. **Security Stage**: Secret detection
-2. **Validation Stage**: Hadolint, markdownlint, shellcheck
-3. **Test Stage**: All BATS tests
-4. **Build Stage**: Multi-target Docker builds (on tags)
+</details>
 
-### CI Test Commands
+## Continuous Integration
+
+The GitLab CI pipeline has these stages: `security`, `validate`, `test`, `build`, `scan`, `promote` and `release`.
+
+- **security**: secret detection
+- **validate**: Dockerfile (Hadolint), versions, Markdown and ShellCheck
+- **test**: `test:bats`, all BATS tests
+- **build**: the three targets (`build:prod`, `build:dev`, `build:test`)
+- **scan**, **promote**, **release**: vulnerability scan, publication and GitLab release
+
+<details>
+<summary>CI Test Commands</summary>
 
 ```bash
-# What CI runs automatically
-make quality   # Linting and validation
-make bats      # All BATS tests
+# What CI runs for the checks and the tests
+make quality
+make bats
 ```
 
-## 📝 Adding New Tests
+</details>
 
-### Adding BATS Tests
+## Adding New Tests
 
-1. Create new `.bats` file in appropriate directory
-2. Load common helpers: `load "../helpers/common"`
+<details>
+<summary>Adding BATS Tests</summary>
+
+1. Create a new `.bats` file in `tests/unit/` or `tests/integration/`
+2. Load the common helpers: `load "../helpers/common"`
 3. Use descriptive test names
 4. Follow existing test patterns
 
-### Adding Validation Scripts
+</details>
 
-1. Create shell script in `scripts/`
+<details>
+<summary>Adding Validation Scripts</summary>
+
+1. Create the shell script in `scripts/`
 2. Use `set -euo pipefail` for error handling
 3. Add proper error messages and exit codes
-4. Make executable with `chmod +x`
-5. Add to `tools/make/local.mk` as new target
+4. Make it executable with `chmod +x`
+5. Add a target to `tools/make/local.mk`
 
-### Example New Test
+</details>
+
+<details>
+<summary>Example New Test</summary>
 
 ```bash
 # tests/integration/22-new-feature.bats
@@ -276,3 +271,5 @@ load "../helpers/common"
   [[ "$status" -eq 0 ]]
 }
 ```
+
+</details>

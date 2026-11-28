@@ -3,16 +3,16 @@
 bats_require_minimum_version 1.5.0
 load "../helpers/common"
 
-# =============================================================================
 # DOCKERFILE - Structure et bonnes pratiques
-# =============================================================================
+# ================
 
 @test "Dockerfile exists at repository root" {
   [[ -f "${PROJECT_ROOT}/Dockerfile" ]]
 }
 
 @test "Dockerfile copies healthcheck.sh to /usr/local/bin" {
-  run grep -q "COPY.*healthcheck.sh /usr/local/bin/healthcheck.sh" "${PROJECT_ROOT}/Dockerfile"
+  run grep -q "COPY.*healthcheck.sh /usr/local/bin/healthcheck.sh" \
+    "${PROJECT_ROOT}/Dockerfile"
   [[ "$status" -eq 0 ]]
 }
 
