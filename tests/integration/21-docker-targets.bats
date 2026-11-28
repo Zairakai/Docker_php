@@ -3,9 +3,8 @@
 bats_require_minimum_version 1.5.0
 load "../helpers/common"
 
-# =============================================================================
 # DOCKER TARGETS - Validation des cibles Docker dans le Dockerfile
-# =============================================================================
+# ================
 
 @test "Dockerfile defines all required targets" {
   run grep -q "AS base" "${PROJECT_ROOT}/Dockerfile"
@@ -22,41 +21,52 @@ load "../helpers/common"
 }
 
 @test "Production target copies correct configuration files" {
-  run grep -q "COPY --chown=root:root config/prod/php.ini" "${PROJECT_ROOT}/Dockerfile"
+  run grep -q "COPY --chown=root:root config/prod/php.ini" \
+    "${PROJECT_ROOT}/Dockerfile"
   [[ "$status" -eq 0 ]]
 
-  run grep -q "COPY --chown=root:root config/prod/fpm.conf" "${PROJECT_ROOT}/Dockerfile"
+  run grep -q "COPY --chown=root:root config/prod/fpm.conf" \
+    "${PROJECT_ROOT}/Dockerfile"
   [[ "$status" -eq 0 ]]
 
-  run grep -q "COPY --chown=root:root config/prod/opcache.ini" "${PROJECT_ROOT}/Dockerfile"
+  run grep -q "COPY --chown=root:root config/prod/opcache.ini" \
+    "${PROJECT_ROOT}/Dockerfile"
   [[ "$status" -eq 0 ]]
 }
 
 @test "Development target copies correct configuration files" {
-  run grep -q "COPY --chown=root:root config/dev/php.ini" "${PROJECT_ROOT}/Dockerfile"
+  run grep -q "COPY --chown=root:root config/dev/php.ini" \
+    "${PROJECT_ROOT}/Dockerfile"
   [[ "$status" -eq 0 ]]
 
-  run grep -q "COPY --chown=root:root config/dev/xdebug.ini" "${PROJECT_ROOT}/Dockerfile"
+  run grep -q "COPY --chown=root:root config/dev/xdebug.ini" \
+    "${PROJECT_ROOT}/Dockerfile"
   [[ "$status" -eq 0 ]]
 }
 
 @test "Test target copies correct configuration files" {
-  run grep -q "COPY --chown=root:root config/test/php.ini" "${PROJECT_ROOT}/Dockerfile"
+  run grep -q "COPY --chown=root:root config/test/php.ini" \
+    "${PROJECT_ROOT}/Dockerfile"
   [[ "$status" -eq 0 ]]
 
-  run grep -q "COPY --chown=root:root config/test/pcov.ini" "${PROJECT_ROOT}/Dockerfile"
+  run grep -q "COPY --chown=root:root config/test/pcov.ini" \
+    "${PROJECT_ROOT}/Dockerfile"
   [[ "$status" -eq 0 ]]
 }
 
-@test "Development and test targets install jq, the production target does not" {
+@test "Development and test targets install jq, production does not" {
   # The stage of each target, from its FROM to the next one
-  dev="$(awk '/^FROM base AS dev/{f=1;next} /^FROM /{f=0} f' "${PROJECT_ROOT}/Dockerfile")"
-  test_stage="$(awk '/^FROM base AS test/{f=1;next} /^FROM /{f=0} f' "${PROJECT_ROOT}/Dockerfile")"
-  prod="$(awk '/^FROM base AS prod/{f=1;next} /^FROM /{f=0} f' "${PROJECT_ROOT}/Dockerfile")"
+  stage() {
+    awk "/^FROM base AS ${1}/{f=1;next} /^FROM /{f=0} f" \
+      "${PROJECT_ROOT}/Dockerfile"
+  }
+  dev="$(stage dev)"
+  test_stage="$(stage test)"
+  prod="$(stage prod)"
 
-  [[ "$dev" =~ (^|[[:space:]])jq([[:space:]]|$) ]]
-  [[ "$test_stage" =~ (^|[[:space:]])jq([[:space:]]|$) ]]
-  [[ ! "$prod" =~ (^|[[:space:]])jq([[:space:]]|$) ]]
+  [[ "$dev" =~ (^|[[:space:]])jq(=[^[:space:]]+)?([[:space:]]|$) ]]
+  [[ "$test_stage" =~ (^|[[:space:]])jq(=[^[:space:]]+)?([[:space:]]|$) ]]
+  [[ ! "$prod" =~ (^|[[:space:]])jq(=[^[:space:]]+)?([[:space:]]|$) ]]
 }
 
 @test "Production target runs as non-root user" {
