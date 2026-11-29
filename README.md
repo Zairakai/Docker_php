@@ -38,7 +38,7 @@ Production-ready PHP 8.4 FPM image with multi-stage builds for production, devel
 
 - All production features
 - Xdebug for debugging and coverage
-- Development tools: Git, jq, make, Vim, curl, wget, unzip, gnupg
+- Development tools: Git, jq, make, Vim, curl, wget, unzip, gnupg, ShellCheck
 - Database clients: MariaDB, PostgreSQL
 - OPcache with validate_timestamps enabled
 - Extended error reporting
@@ -48,7 +48,7 @@ Production-ready PHP 8.4 FPM image with multi-stage builds for production, devel
 
 - All production features
 - PCOV for fast code coverage
-- Git and jq
+- Git, jq and ShellCheck
 - Testing environment optimized
 
 ## Quick Start
