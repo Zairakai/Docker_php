@@ -155,6 +155,8 @@ RUN apk add --no-cache \
   unzip=6.0-r16 \
   gnupg=2.4.9-r1 \
   shellcheck=0.11.0-r1 \
+  nodejs=24.22.3-r0 \
+  npm=11.12.1-r0 \
   mariadb-client=11.8.10-r0 \
   postgresql18-client=18.7-r0 \
   && apk add --no-cache --virtual .xdebug-build-deps \
@@ -164,6 +166,11 @@ RUN apk add --no-cache \
   && docker-php-ext-enable xdebug \
   && apk del .xdebug-build-deps \
   && rm -rf /tmp/pear /var/cache/apk/*
+
+# Install markdownlint-cli2, which make markdownlint runs (Node comes from apk).
+# Like the node image, it is installed unpinned: the latest release at build.
+RUN npm install -g markdownlint-cli2 \
+  && npm cache clean --force
 
 # Install phpDocumentor - auto-generated API docs from source (docblocks +
 # types), dev-only. Never baked into prod/test - see zairakai/laravel-twitch
@@ -200,8 +207,13 @@ RUN install -d -m 0755 -o www -g www \
 COPY --chown=root:root config/test/php.ini /usr/local/etc/php/conf.d/custom-test.ini
 COPY --chown=root:root config/test/pcov.ini /usr/local/etc/php/conf.d/pcov.ini
 
-# Install PCOV and the tools of the tests
-RUN apk add --no-cache git=2.54.1-r0 jq=1.8.2-r0 shellcheck=0.11.0-r1 \
+# Install PCOV and the tools of the tests (Node is for markdownlint-cli2)
+RUN apk add --no-cache \
+  git=2.54.1-r0 \
+  jq=1.8.2-r0 \
+  shellcheck=0.11.0-r1 \
+  nodejs=24.22.3-r0 \
+  npm=11.12.1-r0 \
   && apk add --no-cache --virtual .pcov-build-deps \
   $PHPIZE_DEPS \
   linux-headers=7.0.0-r1 \
@@ -209,5 +221,9 @@ RUN apk add --no-cache git=2.54.1-r0 jq=1.8.2-r0 shellcheck=0.11.0-r1 \
   && docker-php-ext-enable pcov \
   && apk del .pcov-build-deps \
   && rm -rf /tmp/pear /var/cache/apk/*
+
+# Install markdownlint-cli2, which make markdownlint runs
+RUN npm install -g markdownlint-cli2 \
+  && npm cache clean --force
 
 USER www
