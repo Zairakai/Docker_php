@@ -154,6 +154,7 @@ RUN apk add --no-cache \
   wget=1.25.0-r3 \
   unzip=6.0-r16 \
   gnupg=2.4.9-r1 \
+  shellcheck=0.11.0-r1 \
   mariadb-client=11.8.10-r0 \
   postgresql18-client=18.7-r0 \
   && apk add --no-cache --virtual .xdebug-build-deps \
@@ -199,8 +200,8 @@ RUN install -d -m 0755 -o www -g www \
 COPY --chown=root:root config/test/php.ini /usr/local/etc/php/conf.d/custom-test.ini
 COPY --chown=root:root config/test/pcov.ini /usr/local/etc/php/conf.d/pcov.ini
 
-# Install PCOV
-RUN apk add --no-cache git=2.54.1-r0 jq=1.8.2-r0 \
+# Install PCOV and the tools of the tests
+RUN apk add --no-cache git=2.54.1-r0 jq=1.8.2-r0 shellcheck=0.11.0-r1 \
   && apk add --no-cache --virtual .pcov-build-deps \
   $PHPIZE_DEPS \
   linux-headers=7.0.0-r1 \
