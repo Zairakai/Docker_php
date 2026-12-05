@@ -67,7 +67,7 @@ RUN apk add --no-cache \
   bash=5.3.9-r1 \
   fcgi=2.4.6-r0 \
   freetype=2.14.3-r0 \
-  imagemagick=7.1.2.35-r0 \
+  imagemagick=7.1.2.36-r0 \
   libjpeg-turbo=3.1.3-r0 \
   libpng=1.6.59-r0 \
   libzip=1.11.4-r2 \
@@ -76,7 +76,7 @@ RUN apk add --no-cache \
   libpq=18.7-r0 \
   && apk add --no-cache --virtual .build-deps \
   freetype-dev=2.14.3-r0 \
-  imagemagick-dev=7.1.2.35-r0 \
+  imagemagick-dev=7.1.2.36-r0 \
   libjpeg-turbo-dev=3.1.3-r0 \
   libpng-dev=1.6.59-r0 \
   libzip-dev=1.11.4-r2 \
